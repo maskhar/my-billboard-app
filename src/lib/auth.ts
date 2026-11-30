@@ -54,6 +54,22 @@ const HASH_UMPAN = '$2b$12$.hH6QMG4u2PeN86qE0yBBuh1Hufpvu2Rj4nX7Gq/h1VJNGkWPx0zi
 // berguna untuk penipuan bertarget, terpisah dari passwordnya.
 const PESAN_KREDENSIAL_SALAH = 'Email atau password salah';
 
+// URL foto dari Google selalu berasal dari host googleusercontent.
+// Dipakai untuk membedakan foto Google (boleh di-refresh saat login) dari foto
+// unggahan lokal (tidak boleh ditimpa).
+function isGoogleImageUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.hostname === 'googleusercontent.com' ||
+      parsed.hostname.endsWith('.googleusercontent.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
@@ -184,7 +200,15 @@ export const authOptions: NextAuthOptions = {
       }) => {
         const data: { name?: string; image?: string } = {};
         if (!existingUser.name && googleName) data.name = googleName;
-        if (!existingUser.image && googleImage) data.image = googleImage;
+        // Foto Google di-refresh SELAMA user belum mengunggah foto sendiri.
+        // Foto upload lokal (path /uploads/... atau host bukan Google) tidak ditimpa.
+        if (
+          googleImage &&
+          (!existingUser.image || isGoogleImageUrl(existingUser.image)) &&
+          existingUser.image !== googleImage
+        ) {
+          data.image = googleImage;
+        }
 
         if (Object.keys(data).length > 0) {
           await prisma.user.update({
@@ -277,13 +301,21 @@ export const authOptions: NextAuthOptions = {
     },
     
     async jwt({ token, user, trigger, session }) {
-      if (trigger === 'update' && session) {
-        const updatedUser =
-          (session as { user?: { name?: string; image?: string } }).user ?? {};
-        if (updatedUser.name) token.name = updatedUser.name;
-        if (updatedUser.image) token.picture = updatedUser.image;
-        return token;
-      }
+       if (trigger === 'update' && session) {
+         const updatedUser =
+           (session as { user?: { name?: string; image?: string } }).user ?? {};
+         if (updatedUser.name) token.name = updatedUser.name;
+         // Foto tidak diambil dari nilai yang dikirim klien: dibaca ulang dari
+         // database supaya klien tidak bisa menimpa foto profil seenaknya.
+         if (token.id) {
+           const dbUser = await prisma.user.findUnique({
+             where: { id: token.id as string },
+             select: { image: true },
+           });
+           if (dbUser?.image) token.picture = dbUser.image;
+         }
+         return token;
+       }
 
       if (user) {
         // Ambil data lengkap dari DB saat login

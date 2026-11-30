@@ -52,6 +52,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X, User, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
+import Avatar from '@/components/Avatar';
 import { useSession, signOut } from 'next-auth/react';
 import type { Role } from '@prisma/client';
 
@@ -202,8 +203,12 @@ const Navbar = () => {
                         aria-expanded={isProfileOpen}
                         className="flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-utero px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 transition"
                     >
-                       <User size={16} />
-                       <span className='capitalize max-w-[100px] truncate'>{session.user?.name?.split(" ")[0]}</span>
+                        {session.user?.image ? (
+                          <Avatar src={session.user.image} name={session.user?.name} size={32} />
+                        ) : (
+                          <User size={16} />
+                        )}
+                        <span className='capitalize max-w-[100px] truncate'>{session.user?.name?.split(" ")[0]}</span>
                        <ChevronDown size={14} />
                     </button>
 
@@ -266,9 +271,13 @@ const Navbar = () => {
                 {session ? (
                     <div className="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
                         <div className="flex items-center gap-3 mb-3">
-                            <div className="w-10 h-10 bg-utero/10 text-utero rounded-full flex items-center justify-center font-bold">
-                                <User size={20}/>
-                            </div>
+                            {session.user?.image ? (
+                                <Avatar src={session.user.image} name={session.user?.name} size={32} />
+                            ) : (
+                                <div className="w-10 h-10 bg-utero/10 text-utero rounded-full flex items-center justify-center font-bold">
+                                    <User size={20}/>
+                                </div>
+                            )}
                                                         <div className='overflow-hidden'>
                                 <p className="font-bold text-gray-800 text-sm truncate">{session.user?.name}</p>
                                 <p className="text-xs text-gray-500 truncate">{session.user?.email}</p>

@@ -5,7 +5,7 @@ import DashboardLayout from './DashboardLayout'; // Impor layout baru
 import BookingCard, { type PesananUntukKartu } from '@/components/BookingCard';
 import { User, Wallet, Briefcase, History } from 'lucide-react';
 import { rupiahSingkat } from '@/lib/money';
-import Image from 'next/image';
+import Avatar from '@/components/Avatar';
 
 /**
  * Hanya bagian sesi yang benar-benar dipakai kartu profil. Objek sesi NextAuth
@@ -91,13 +91,7 @@ const ProfileCard = ({ session, activeOrderCount, totalSpent }: ProfileCardProps
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-24">
       <div className="flex items-center gap-4 mb-6">
-        <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-gray-700 to-gray-900 flex items-center justify-center text-2xl font-bold text-white shadow-md flex-shrink-0 overflow-hidden">
-            {session.user?.image ? (
-              <Image src={session.user.image} alt="Foto profil" fill sizes="64px" unoptimized className="object-cover" />
-            ) : (
-              session.user?.name?.charAt(0).toUpperCase()
-            )}
-        </div>
+        <Avatar src={session.user?.image} name={session.user?.name} size={64} />
         <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-gray-800 break-words leading-tight">{session.user?.name}</h1>
             <p className="text-gray-500 text-sm flex items-start gap-1 break-all mt-1">

@@ -8,6 +8,7 @@ import UserFormModal from './UserFormModal';
 import { rupiah } from '@/lib/money';
 import { tanggalRingkas } from '@/lib/tanggal';
 import KepalaUrut from '@/components/admin/KepalaUrut';
+import Avatar from '@/components/Avatar';
 import KotakCari from '@/components/admin/KotakCari';
 import TombolEkspor from '@/components/admin/TombolEkspor';
 
@@ -245,42 +246,7 @@ export default function UserClientPage({
                                 <tr key={user.id} className="hover:bg-gray-50 transition">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-sm relative overflow-hidden" 
-                                                 style={{background: 'linear-gradient(135deg, #1f2937 0%, #111827 100%)'}}>
-                                                {user.image ? (
-                                                    <>
-                                                        {/*
-                                                          `<img>` biasa, bukan
-                                                          `next/image`: `user.image`
-                                                          berasal dari profil Google
-                                                          (`lh3.googleusercontent.com`)
-                                                          dan host itu TIDAK ada di
-                                                          `remotePatterns`
-                                                          next.config.ts, jadi
-                                                          `next/image` melempar saat
-                                                          dijalankan dan seluruh
-                                                          daftar pengguna hilang.
-
-                                                          `alt` dulu tidak ada. Nama
-                                                          pengguna tertulis tepat di
-                                                          sebelah avatar ini, jadi
-                                                          `alt=""` sudah benar
-                                                          secara semantik — foto
-                                                          profil di sini tidak
-                                                          membawa satu pun informasi
-                                                          yang belum tertulis, dan
-                                                          `alt=""` yang eksplisit
-                                                          memberi tahu pembaca layar
-                                                          untuk MELEWATINYA alih-alih
-                                                          membacakan URL berkasnya.
-                                                        */}
-                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                        <img src={user.image} alt="" className="w-full h-full object-cover"/>
-                                                    </>
-                                                ) : (
-                                                    <span>{user.name ? user.name.charAt(0).toUpperCase() : '?'}</span>
-                                                )}
-                                            </div>
+                                            <Avatar src={user.image} name={user.name} size={40} />
                                             <div>
                                                 <div className="font-bold text-gray-800">{user.name}</div>
                                                 <div className="text-xs text-gray-500">{user.email}</div>
