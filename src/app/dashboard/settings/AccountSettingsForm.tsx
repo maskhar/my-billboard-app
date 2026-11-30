@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
+import Avatar from '@/components/Avatar';
 import { Camera, Loader2 } from 'lucide-react';
 import { InputField } from '@/components/FormField';
 import { useToast } from '@/components/ui/Toast';
@@ -63,11 +63,9 @@ export default function AccountSettingsForm({ user }: { user: PlainUser }) {
         try {
             const formData = new FormData();
             formData.append('file', file);
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-            const res = await fetch(`${apiUrl}/api/users/${user.id}/profile-image`, {
+            const res = await fetch(`/api/users/${user.id}/profile-image`, {
                 method: 'POST',
                 body: formData,
-                credentials: 'include',
             });
             const jawaban = await bacaJawaban(res);
             if (!res.ok || !jawaban.url) throw new Error(alasanPenolakan(res, jawaban));
@@ -87,12 +85,10 @@ export default function AccountSettingsForm({ user }: { user: PlainUser }) {
         e.preventDefault();
         setLoading(true);
         try {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-            const res = await fetch(`${apiUrl}/api/users/${user.id}/profile`, {
+            const res = await fetch(`/api/proxy/users/${user.id}/profile`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(profileData),
-                credentials: 'include',
             });
             if (!res.ok) {
                 // `res.json().catch(() => null)` mentah membuat `error?.message`
@@ -123,12 +119,10 @@ export default function AccountSettingsForm({ user }: { user: PlainUser }) {
         }
         setPasswordLoading(true);
         try {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-            const res = await fetch(`${apiUrl}/api/users/${user.id}/change-password`, {
+            const res = await fetch(`/api/proxy/users/${user.id}/change-password`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(passwordData),
-                credentials: 'include',
             });
             if (!res.ok) {
                 const jawaban = await bacaJawaban(res);
@@ -153,9 +147,7 @@ export default function AccountSettingsForm({ user }: { user: PlainUser }) {
             <div className="bg-white p-6 rounded-xl shadow-sm border">
                 <h2 className="text-lg font-semibold mb-4">Informasi Personal</h2>
                 <div className="mb-6 flex flex-wrap items-center gap-4">
-                    <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-2xl font-bold text-gray-600">
-                        {profileImage ? <Image src={profileImage} alt="Foto profil" fill sizes="80px" unoptimized className="object-cover" /> : user.name.charAt(0).toUpperCase()}
-                    </div>
+                    <Avatar src={profileImage} name={user.name} size={80} />
                     <div>
                         <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} className="sr-only" aria-label="Pilih foto profil" />
                         <button type="button" onClick={() => imageInput.current?.click()} disabled={imageLoading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-utero disabled:opacity-60">
