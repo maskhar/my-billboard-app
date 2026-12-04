@@ -23,9 +23,24 @@
  * menghasilkan `"[object Object]"`, dan itu lebih buruk daripada pesan
  * cadangan yang setidaknya menyebut apa yang gagal.
  */
+const PESAN_GALAT_JARINGAN =
+  'Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
+
+function adalahGalatJaringan(galat: Error, pesan: string): boolean {
+  return (
+    galat instanceof TypeError &&
+    (pesan === 'Failed to fetch' ||
+      pesan.startsWith('NetworkError') ||
+      pesan === 'Load failed')
+  );
+}
+
 export function pesanGalat(galat: unknown, cadangan: string): string {
   if (galat instanceof Error) {
     const pesan = galat.message.trim();
+    if (adalahGalatJaringan(galat, pesan)) {
+      return PESAN_GALAT_JARINGAN;
+    }
     return pesan === '' ? cadangan : pesan;
   }
 

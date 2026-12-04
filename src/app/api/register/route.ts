@@ -1,19 +1,12 @@
 // src/app/api/register/route.ts
 //
-// Route ini HILANG — direktori `src/app/api/register/` ada tapi kosong, dan
-// `src/app/register/page.tsx:28` mengarah ke `${NEXT_PUBLIC_API_URL}/api/users/register`
-// di backend NestJS.
+// Route ini adalah jalur resmi pendaftaran dari frontend. Halaman
+// `src/app/register/page.tsx` memanggil `/api/register` secara same-origin,
+// bukan endpoint backend NestJS.
 //
-// Endpoint NestJS itu memanggil `UsersService.create()`, yang badannya hanya
-// berisi komentar `// ... (existing create method)` — tanpa implementasi.
-// Karena method kosong mengembalikan `undefined` tanpa melempar error,
-// controller-nya tetap membalas 201 dengan `{ message: 'Sukses mendaftar' }`.
-//
-// Akibatnya halaman menampilkan "Pendaftaran Berhasil! Silakan Login." padahal
-// tidak ada satu pun baris User yang dibuat. Pengguna lalu mencoba login dan
-// ditolak, tanpa petunjuk apa pun tentang apa yang salah.
-//
-// Implementasi di bawah ditulis dari awal karena tidak ada yang bisa diport.
+// Backend `UsersService.create()` memang ada dan dapat membuat user, tetapi
+// form register tidak memakainya. Validasi, normalisasi nomor, penanganan
+// duplikat, dan pembatasan percobaan pendaftaran semuanya dijaga di route ini.
 
 import { NextResponse } from 'next/server';
 import { hash } from 'bcryptjs';

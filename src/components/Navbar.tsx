@@ -216,7 +216,7 @@ const Navbar = () => {
                     {isProfileOpen && (
                         <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl py-2 border border-gray-100 ring-1 ring-black ring-opacity-5">
                                                           <div className="px-4 py-3 border-b border-gray-50 mb-1 bg-gray-50">
-                                <p className="text-[10px] text-gray-400 font-bold uppercase">Logged as</p>
+                                <p className="text-[10px] text-gray-400 font-bold uppercase">Masuk sebagai</p>
                                 <p className="text-xs font-bold text-gray-800 truncate">{session.user?.email}</p>
                                 {session?.user?.role && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1.5 ${getRoleClass(session.user.role)}`}>{session.user.role}</span>}
                              </div>

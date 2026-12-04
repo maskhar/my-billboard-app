@@ -53,8 +53,7 @@ export default function RegisterPage() {
     const password = formData.get('password');
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      const res = await fetch(`${apiUrl}/api/users/register`, {
+      const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, phone, password }),
@@ -137,7 +136,7 @@ export default function RegisterPage() {
                           {loading ? 'Sedang Mendaftar...' : 'Daftar Sekarang'}
                       </button>
                       <p className="text-sm font-light text-gray-500">
-                          Sudah punya akun? <Link href="/login" className="font-medium text-utero hover:underline rounded outline-none focus:ring-2 focus:ring-utero">Login disini</Link>
+                          Sudah punya akun? <Link href="/login" className="font-medium text-utero hover:underline rounded outline-none focus:ring-2 focus:ring-utero">Login di sini</Link>
                       </p>
                   </form>
               </div>
