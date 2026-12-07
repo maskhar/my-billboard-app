@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { 
     CheckCircle, XCircle, Loader2, AlertTriangle, UploadCloud, Wallet, Banknote,
     Eye, Printer, Hammer, Palette, Truck, ImageOff
@@ -114,7 +113,6 @@ export default function OrderActions({
   sisaPokok: number;
 }) {
   const router = useRouter();
-  const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
   const toast = useToast();
   const konfirmasi = useKonfirmasi();
@@ -139,23 +137,25 @@ export default function OrderActions({
 
   const updateStatus = async (newStatus: string, extraData: DataTambahan = {}) => {
       setLoading(true);
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
       try {
-          const res = await fetch(`${apiUrl}/api/orders/update-status`, {
+          // Same-origin: route lokal memakai gerbang peran, `transisiSah`, dan
+          // pencatatan uang yang lebih ketat daripada backend 4001. Payload-nya
+          // sudah memakai nama field yang dibaca route ini (`reason`,
+          // `refundProof`, `installationProof`, `isLocked`).
+          const res = await fetch('/api/admin/update-order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ orderId: order.id, newStatus, adminEmail: session?.user?.email, ...extraData }),
+              body: JSON.stringify({ orderId: order.id, newStatus, ...extraData }),
               credentials: 'include',
           });
 
           if (!res.ok) {
-              const data = await res.json().catch(() => null);
-              const msg = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message || 'Error tidak diketahui');
-              alert("❌ Gagal update status: " + msg);
+              const jawaban = await bacaJawaban(res);
+              alert("❌ Gagal update status: " + alasanPenolakan(res, jawaban));
               return;
           }
-      } catch (e) {
+      } catch {
           alert("❌ Gagal update status: tidak bisa menghubungi server.");
           return;
       } finally {
