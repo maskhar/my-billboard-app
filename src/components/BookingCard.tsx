@@ -197,7 +197,7 @@ export default function BookingCard({ order }: { order: PesananUntukKartu }) {
               return false;
           }
           return true;
-      } catch (e) {
+      } catch {
           alert(`❌ Gagal ${actionLabel}: tidak bisa menghubungi server.`);
           return false;
       }
@@ -229,7 +229,6 @@ export default function BookingCard({ order }: { order: PesananUntukKartu }) {
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     const file = e.target.files?.[0];
     // Kotak isian dikosongkan SEBELUM pekerjaan dimulai. Tanpa ini, berkas yang
     // sama tidak bisa dicoba dua kali: `<input type="file">` tidak memicu
@@ -251,12 +250,9 @@ export default function BookingCard({ order }: { order: PesananUntukKartu }) {
 
     try {
       // JANGAN set header Content-Type di sini: browser yang harus menambahkan
-      // multipart/form-data beserta boundary-nya sendiri.
-      if (!apiUrl) {
-        toast.galat('Alamat API belum dikonfigurasi.');
-        return;
-      }
-      const res = await fetch(`${apiUrl}/api/uploads/design`, { method: 'POST', body: formData, credentials: 'include' });
+      // multipart/form-data beserta boundary-nya sendiri. Route ini same-origin,
+      // jadi tidak melewati CSP `connect-src` yang memblokir backend 4001.
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const jawaban = await bacaJawaban(res);
       if (!res.ok) {
         alert('Upload Gagal: ' + alasanPenolakan(res, jawaban));
@@ -303,20 +299,7 @@ export default function BookingCard({ order }: { order: PesananUntukKartu }) {
       router.refresh();
   };
 
-  // E. Simulasi Bayar
-  const handlePaySimulation = async () => {
-       const confirmed = confirm(`[SIMULASI XENDIT]\n\nBayar tagihan sebesar Rp ${order.totalPrice.toLocaleString('id-ID')}?`);
-       if (!confirmed) return;
-       setLoading(true);
-       // lewat Next.js API route supaya PAYMENT_WEBHOOK_SECRET tidak pernah masuk browser
-       const ok = await postJson('/api/payment/notify', { orderId: order.id }, 'memproses pembayaran');
-       setLoading(false);
-       if (!ok) return;
-       alert("✅ Pembayaran Diterima! Status menunggu verifikasi Admin.");
-       router.refresh();
-  };
-
-  // F. Submit Alasan Refund
+  // E. Submit Alasan Refund
   const handleSubmitReason = async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       const form = new FormData(e.currentTarget);
