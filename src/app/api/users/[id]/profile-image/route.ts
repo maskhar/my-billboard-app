@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { adalahPengelola } from '@/lib/gerbang-peran';
 import { writeFile, mkdir, unlink } from 'fs/promises';
 import { extname, join } from 'path';
 import { randomUUID } from 'crypto';
@@ -59,7 +60,7 @@ export async function POST(req: Request, context: RouteContext) {
 
   // Samakan dengan assertCanManage di backend/src/users/users.controller.ts:
   // boleh mengubah milik sendiri, atau admin (ADMIN/SUPER_ADMIN).
-  const isAdmin = session.user.role === 'ADMIN' || session.user.role === 'SUPER_ADMIN';
+  const isAdmin = adalahPengelola(session.user.role);
   if (session.user.id !== id && !isAdmin) {
     return NextResponse.json({ message: 'Anda hanya dapat mengubah foto profil sendiri.' }, { status: 403 });
   }

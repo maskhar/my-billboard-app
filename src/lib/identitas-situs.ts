@@ -148,7 +148,7 @@ function bersih(nilai: string | null | undefined): string | null {
  * Gemini. Tanpa pembersihan ini, nama berisi baris baru atau tanda kutip bisa
  * menutup kalimatnya lalu menambahkan perintah sendiri — pola yang sama dengan
  * menyambung string ke dalam query SQL. Risikonya di sini kecil (hanya
- * SUPER_ADMIN yang bisa menulisnya, dan hasilnya cuma slogan yang ia lihat
+ * pengelola yang bisa menulisnya, dan hasilnya cuma slogan yang ia lihat
  * sendiri), tapi harganya satu baris.
  */
 export function namaUntukPrompt(nama: string): string {

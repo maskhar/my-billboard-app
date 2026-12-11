@@ -40,11 +40,10 @@
 // YANG SENGAJA TIDAK DILAKUKAN
 // ---------------------------
 // Modul ini tidak menyatukan semua gerbang menjadi satu daftar. Perbedaan
-// peran antar-route sebagian besar **memang disengaja**: `settings` hanya
-// `SUPER_ADMIN` karena ia menyimpan kunci API, `upload-internal-design`
-// mengikutkan `OPERATOR` karena operator lapangan yang mengunggahnya, dan
-// route billboard yang menulis harga tidak mengikutkan `CS`. Menyeragamkannya
-// akan memperluas izin, bukan memperbaiki apa pun.
+// akses `ADMIN`/`SUPER_ADMIN` sudah tidak berlaku: keduanya adalah pengelola
+// yang sama. Perbedaan dengan `CS` dan `OPERATOR` tetap disengaja; misalnya
+// upload desain internal mengikutkan `OPERATOR`, sedangkan penulis harga
+// billboard tidak mengikutkan `CS`.
 
 import { Role } from '@prisma/client';
 
@@ -53,6 +52,13 @@ import { Role } from '@prisma/client';
  * Tidak mengikutkan `CS` dan `OPERATOR` — keduanya tidak menyentuh nominal.
  */
 export const PERAN_PENGELOLA: readonly Role[] = [Role.ADMIN, Role.SUPER_ADMIN];
+
+/** ADMIN dan SUPER_ADMIN lama adalah satu kelompok pengelola. */
+export function adalahPengelola(
+  peran: Role | undefined | null
+): boolean {
+  return peranBoleh(PERAN_PENGELOLA, peran);
+}
 
 /**
  * Peran yang boleh MEMBACA seluruh panel admin, termasuk yang hanya melihat.
