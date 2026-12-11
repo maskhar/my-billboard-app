@@ -14970,7 +14970,7 @@ describe('form pengguna bertipe dan komponen isian disatukan', () => {
         !/<option value="SUPER_ADMIN">/.test(kode),
         `${jalur} tidak boleh menulis daftar option role sendiri`
       );
-      assert.match(kode, /OPSI_ROLE\.map\(/);
+      assert.match(kode, /OPSI_ROLE\.filter\(\(opsi\) => opsi\.nilai !== 'SUPER_ADMIN'\)\.map\(/);
     }
   });
 
@@ -14983,7 +14983,7 @@ describe('form pengguna bertipe dan komponen isian disatukan', () => {
     // bohong dan `as any` yang menutupinya.
     assert.ok(!/as any/.test(kode), 'halaman profil tidak boleh memuat `as any`');
     assert.match(kode, /const plainUser: PenggunaUntukForm =/);
-    assert.match(kode, /<UserProfileForm user=\{plainUser\} \/>/);
+    assert.match(kode, /<UserProfileForm[\s\S]{0,200}user=\{plainUser\}[\s\S]{0,200}\/>/);
   });
 
   it('halaman profil memilih kolom, bukan memuat seluruh baris User', () => {
@@ -15026,7 +15026,30 @@ describe('form pengguna bertipe dan komponen isian disatukan', () => {
     assert.match(form, /role: sahRolePengguna\(user\.role\) \? user\.role : 'USER'/);
 
     const halaman = kodeSajaA1b(JALUR_HALAMAN_PROFIL);
-    assert.match(halaman, /role: sahRolePengguna\(user\.role\) \? user\.role : 'USER'/);
+    assert.match(
+      halaman,
+      /const roleTampilan = sahRolePengguna\(user\.role\)\s*\?\s*normalisasiRolePengguna\(user\.role\)\s*:\s*'USER'/
+    );
+    assert.match(halaman, /role: roleTampilan/);
+  });
+
+  it('pilihan role sendiri dan penurunan pengelola terakhir dibatasi di UI', () => {
+    const halaman = kodeSajaA1b(JALUR_HALAMAN_PROFIL);
+    const form = kodeSajaA1b(JALUR_FORM_PROFIL);
+
+    assert.match(halaman, /prisma\.user\.count\(\{[\s\S]{0,160}Role\.ADMIN,\s*Role\.SUPER_ADMIN/);
+    assert.match(halaman, /session\?\.user\?\.id === user\.id/);
+    assert.match(form, /disabled=\{isSelf\}/);
+    assert.match(form, /disabled=\{pengelolaTerakhir && opsi\.nilai !== 'ADMIN'\}/);
+    assert.match(form, /!isSelf && \(userAccount\.role !== user\.role \|\| roleLamaSuperAdmin\)/);
+    const formDenganKomentar = fs.readFileSync(
+      path.join(__dirname, '..', JALUR_FORM_PROFIL),
+      'utf8'
+    );
+    assert.match(
+      formDenganKomentar,
+      /bukan kontrol keamanan: backend tetap menerima permintaan langsung/
+    );
   });
 
   it('pembaca pesan galat menolak `[object Object]` dan nilai tanpa message', () => {

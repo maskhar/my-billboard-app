@@ -55,6 +55,7 @@ import { Menu, X, User, LogOut, ChevronDown, LayoutDashboard } from 'lucide-reac
 import Avatar from '@/components/Avatar';
 import { useSession, signOut } from 'next-auth/react';
 import type { Role } from '@prisma/client';
+import { labelPeranPengguna } from '@/lib/tipe-pengguna';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false); // State untuk Menu Mobile
@@ -108,7 +109,6 @@ const Navbar = () => {
     if (!role) return 'bg-gray-200 text-gray-600';
     switch (role) {
       case 'SUPER_ADMIN':
-        return 'bg-red-100 text-red-800';
       case 'ADMIN':
         return 'bg-blue-100 text-blue-800';
       case 'OPERATOR':
@@ -218,7 +218,7 @@ const Navbar = () => {
                                                           <div className="px-4 py-3 border-b border-gray-50 mb-1 bg-gray-50">
                                 <p className="text-[10px] text-gray-400 font-bold uppercase">Masuk sebagai</p>
                                 <p className="text-xs font-bold text-gray-800 truncate">{session.user?.email}</p>
-                                {session?.user?.role && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1.5 ${getRoleClass(session.user.role)}`}>{session.user.role}</span>}
+                                {session?.user?.role && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1.5 ${getRoleClass(session.user.role)}`}>{labelPeranPengguna(session.user.role)}</span>}
                              </div>
                              {/* Dropdown ini dulu tetap terbuka setelah tautannya
                                  diklik — melayang di atas halaman tujuan sampai
@@ -281,7 +281,7 @@ const Navbar = () => {
                                                         <div className='overflow-hidden'>
                                 <p className="font-bold text-gray-800 text-sm truncate">{session.user?.name}</p>
                                 <p className="text-xs text-gray-500 truncate">{session.user?.email}</p>
-                                {session?.user?.role && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1 ${getRoleClass(session.user.role)}`}>{session.user.role}</span>}
+                                {session?.user?.role && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1 ${getRoleClass(session.user.role)}`}>{labelPeranPengguna(session.user.role)}</span>}
                             </div>
                         </div>
                         {/* `setIsOpen(false)` pada setiap tautan: tanpa ini menu

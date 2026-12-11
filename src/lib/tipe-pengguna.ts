@@ -23,6 +23,21 @@
 /** Nilai `Role` sebagai teks. Daftarnya sama dengan `enum Role` di schema. */
 export type RolePengguna = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'OPERATOR' | 'CS';
 
+/** Tampilkan role lama SUPER_ADMIN dengan label ADMIN. */
+export function labelPeranPengguna(nilai: string): string {
+  return nilai === 'SUPER_ADMIN' ? 'ADMIN' : nilai;
+}
+
+/** Nilai SUPER_ADMIN lama disimpan/dikirim sebagai ADMIN dari form ini. */
+export function normalisasiRolePengguna(nilai: RolePengguna): RolePengguna {
+  return nilai === 'SUPER_ADMIN' ? 'ADMIN' : nilai;
+}
+
+/** Padanan aman untuk UI client; gerbang keamanan tetap di server. */
+export function peranTampilanPengelola(nilai: string | null | undefined): boolean {
+  return nilai === 'ADMIN' || nilai === 'SUPER_ADMIN';
+}
+
 /**
  * Role beserta label yang ditampilkan, dalam SATU daftar.
  *
@@ -37,7 +52,7 @@ export const OPSI_ROLE: readonly { nilai: RolePengguna; label: string }[] = [
   { nilai: 'OPERATOR', label: 'Operator' },
   { nilai: 'CS', label: 'Customer Service' },
   { nilai: 'ADMIN', label: 'Admin' },
-  { nilai: 'SUPER_ADMIN', label: 'Super Admin' },
+  { nilai: 'SUPER_ADMIN', label: 'Admin' },
 ];
 
 /**
@@ -67,7 +82,7 @@ export type PenggunaUntukForm = {
   role: RolePengguna;
   whatsapp: string | null;
   companyName: string | null;
-  /** Utuh untuk SUPER_ADMIN, tersamar untuk peran lain. */
+  /** Utuh untuk pengelola (ADMIN dan SUPER_ADMIN lama), tersamar untuk peran lain. */
   ktp: string | null;
   npwp: string | null;
   /**

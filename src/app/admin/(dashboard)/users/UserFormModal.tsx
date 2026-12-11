@@ -29,7 +29,7 @@ const FORM_KOSONG: {
   role: 'USER',
 };
 
-export default function UserFormModal({ isOpen, onClose, bolehBuatSuperAdmin }: { isOpen: boolean; onClose: () => void; bolehBuatSuperAdmin: boolean; }) {
+export default function UserFormModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void; }) {
   const [formData, setFormData] = useState(FORM_KOSONG);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -138,7 +138,7 @@ export default function UserFormModal({ isOpen, onClose, bolehBuatSuperAdmin }: 
             />
             <div className="md:col-span-2">
                 <SelectField label="Role Pengguna" id="role" value={formData.role} onChange={handleRoleChange} required>
-                    {OPSI_ROLE.filter((opsi) => bolehBuatSuperAdmin || opsi.nilai !== 'SUPER_ADMIN').map((opsi) => (
+                    {OPSI_ROLE.filter((opsi) => opsi.nilai !== 'SUPER_ADMIN').map((opsi) => (
                       <option key={opsi.nilai} value={opsi.nilai}>
                         {opsi.label}
                       </option>

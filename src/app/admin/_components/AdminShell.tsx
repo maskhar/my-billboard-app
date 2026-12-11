@@ -41,6 +41,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import LogoutButton from './LogoutButton';
+import { labelPeranPengguna } from '@/lib/tipe-pengguna';
 
 /** Kunci ikon yang boleh dipakai menu admin. */
 export type IkonAdmin =
@@ -139,7 +140,7 @@ function KartuAkun({ nama, peran }: { nama: string | null; peran: string }) {
         <div className="overflow-hidden">
           <p className="text-xs font-bold text-white truncate max-w-[120px]">{nama}</p>
           <p className="text-[10px] text-gray-500 bg-gray-800 px-1.5 py-0.5 rounded w-fit mt-1">
-            {peran}
+            {labelPeranPengguna(peran)}
           </p>
         </div>
       </div>

@@ -23,7 +23,17 @@ const getApiErrorMessage = async (res: Response) => {
   }
 };
 
-export default function UserProfileForm({ user }: { user: PenggunaUntukForm }) {
+export default function UserProfileForm({
+  user,
+  isSelf,
+  pengelolaTerakhir,
+  roleLamaSuperAdmin,
+}: {
+  user: PenggunaUntukForm;
+  isSelf: boolean;
+  pengelolaTerakhir: boolean;
+  roleLamaSuperAdmin: boolean;
+}) {
   const identitasTersamar = user.identitasTersamar;
   const [businessDetails, setBusinessDetails] = useState({
     name: user.name || '',
@@ -96,7 +106,8 @@ export default function UserProfileForm({ user }: { user: PenggunaUntukForm }) {
 
   const handleAccountSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const roleChanged = userAccount.role !== user.role;
+    const roleChanged =
+      !isSelf && (userAccount.role !== user.role || roleLamaSuperAdmin);
 
     const updateAccount = async () => {
       const data = {
@@ -197,7 +208,7 @@ export default function UserProfileForm({ user }: { user: PenggunaUntukForm }) {
           />
           {identitasTersamar && (
             <p className="md:col-span-2 text-xs text-gray-500">
-              KTP dan NPWP disamarkan. Hanya Super Admin yang bisa melihat dan mengubah nomor lengkapnya.
+              KTP dan NPWP disamarkan. Hanya Admin yang bisa melihat dan mengubah nomor lengkapnya.
             </p>
           )}
           <div className="md:col-span-2">
@@ -252,6 +263,7 @@ export default function UserProfileForm({ user }: { user: PenggunaUntukForm }) {
             label="Role"
             id="role"
             value={userAccount.role}
+            disabled={isSelf}
             onChange={(e) => {
               // Nilai dari `<select>` selalu teks, dan `value` di tiap opsi
               // berasal dari `OPSI_ROLE` — tapi guard-nya tetap dipasang
@@ -263,12 +275,34 @@ export default function UserProfileForm({ user }: { user: PenggunaUntukForm }) {
               }
             }}
           >
-            {OPSI_ROLE.map((opsi) => (
-              <option key={opsi.nilai} value={opsi.nilai}>
+            {OPSI_ROLE.filter((opsi) => opsi.nilai !== 'SUPER_ADMIN').map((opsi) => (
+              <option
+                key={opsi.nilai}
+                value={opsi.nilai}
+                disabled={pengelolaTerakhir && opsi.nilai !== 'ADMIN'}
+              >
                 {opsi.label}
               </option>
             ))}
           </SelectField>
+          {/* Pengaman tampilan saja, bukan kontrol keamanan: backend tetap menerima permintaan langsung. */}
+          {isSelf && (
+            <p className="text-xs text-gray-500">
+              Peran akun Anda tidak dapat diubah dari halaman ini.
+            </p>
+          )}
+          {!isSelf && pengelolaTerakhir && (
+            <p className="text-xs text-gray-500">
+              Pengelola terakhir tidak dapat diturunkan ke peran non-pengelola.
+            </p>
+          )}
+          {roleLamaSuperAdmin && (
+            <p className="text-xs text-gray-500">
+              {isSelf
+                ? 'Akun ini masih tersimpan sebagai SUPER_ADMIN dan ditampilkan sebagai ADMIN. Perubahan peran akun sendiri dinonaktifkan.'
+                : 'Akun ini masih tersimpan sebagai SUPER_ADMIN dan ditampilkan sebagai ADMIN. Menyimpan perubahan peran akan mengirim ADMIN.'}
+            </p>
+          )}
           <InputField
             label="Nomor WhatsApp"
             id="whatsapp"

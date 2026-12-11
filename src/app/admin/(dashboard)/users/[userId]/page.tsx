@@ -4,16 +4,21 @@ import { notFound } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import UserProfileForm from './UserProfileForm';
-import { sahRolePengguna, type PenggunaUntukForm } from '@/lib/tipe-pengguna';
+import { Role } from '@prisma/client';
+import { adalahPengelola } from '@/lib/gerbang-peran';
+import {
+  normalisasiRolePengguna,
+  sahRolePengguna,
+  type PenggunaUntukForm,
+} from '@/lib/tipe-pengguna';
 
 // KTP dan NPWP adalah identitas kependudukan dan perpajakan. Sebelumnya
 // keduanya dikirim utuh ke browser SETIAP admin yang membuka halaman ini,
 // dan tersimpan apa adanya di HTML halaman. Satu akun ADMIN yang bocor =
 // seluruh nomor KTP pelanggan ikut bocor.
 //
-// Sekarang hanya SUPER_ADMIN yang melihat angka penuh; peran lain melihat
-// bentuk tersamar yang tetap cukup untuk mencocokkan berkas ("apakah ini
-// orang yang sama?") tanpa menyalinnya.
+// Sekarang pengelola (ADMIN dan SUPER_ADMIN lama) melihat angka penuh; peran
+// lain melihat bentuk tersamar yang tetap cukup untuk mencocokkan berkas.
 function samarkan(nilai: string | null): string | null {
   if (!nilai) return nilai;
   const bersih = nilai.trim();
@@ -70,8 +75,20 @@ export default async function UserProfilePage({ params }: PageProps) {
     notFound();
   }
 
-  const session = await getServerSession(authOptions);
-  const bolehLihatIdentitas = session?.user?.role === 'SUPER_ADMIN';
+  const [session, jumlahPengelola] = await Promise.all([
+    getServerSession(authOptions),
+    prisma.user.count({
+      where: { role: { in: [Role.ADMIN, Role.SUPER_ADMIN] } },
+    }),
+  ]);
+  const bolehLihatIdentitas = adalahPengelola(session?.user?.role);
+  const isSelf = session?.user?.id === user.id;
+  const pengelolaTerakhir =
+    adalahPengelola(user.role) && jumlahPengelola <= 1;
+  const roleTampilan = sahRolePengguna(user.role)
+    ? normalisasiRolePengguna(user.role)
+    : 'USER';
+  const roleLamaSuperAdmin = roleTampilan !== user.role;
 
   // Objek yang bisa diserialisasi untuk komponen client — `DateTime` tidak
   // pernah ikut.
@@ -91,7 +108,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     // Nilai dari database sudah pasti anggota `enum Role`; guard-nya dipasang
     // karena tipe di sisi client adalah union teks tersendiri, dan `USER`
     // adalah satu-satunya cadangan yang tidak menaikkan hak akses siapa pun.
-    role: sahRolePengguna(user.role) ? user.role : 'USER',
+    role: roleTampilan,
     whatsapp: user.whatsapp ?? null,
     companyName: user.companyName ?? null,
     ktp: bolehLihatIdentitas ? (user.ktp ?? null) : samarkan(user.ktp ?? null),
@@ -117,7 +134,12 @@ export default async function UserProfilePage({ params }: PageProps) {
         <h1 className="text-2xl font-bold text-gray-800">Edit User Profile</h1>
         <p className="text-gray-500 text-sm">Update business and account details for {user.name || user.email}.</p>
       </div>
-      <UserProfileForm user={plainUser} />
+      <UserProfileForm
+        user={plainUser}
+        isSelf={isSelf}
+        pengelolaTerakhir={pengelolaTerakhir}
+        roleLamaSuperAdmin={roleLamaSuperAdmin}
+      />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import KepalaUrut from '@/components/admin/KepalaUrut';
 import Avatar from '@/components/Avatar';
 import KotakCari from '@/components/admin/KotakCari';
 import TombolEkspor from '@/components/admin/TombolEkspor';
+import { labelPeranPengguna } from '@/lib/tipe-pengguna';
 
 const GOOGLE_ICON = "https://cdn.iconscout.com/icon/free/png-256/free-google-1772223-1507807.png";
 
@@ -58,7 +59,6 @@ export default function UserClientPage({
     kueriAktif,
     total,
     bolehEkspor,
-    bolehBuatSuperAdmin,
 }: {
     users: BarisPengguna[];
     /** Kunci urut yang sedang berlaku menurut URL; dipakai kepala kolom. */
@@ -82,13 +82,12 @@ export default function UserClientPage({
      * tetap di route ekspor — ini hanya menentukan tombolnya digambar.
      */
     bolehEkspor: boolean;
-    bolehBuatSuperAdmin: boolean;
 }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     return (
         <div className="space-y-6">
-            <UserFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} bolehBuatSuperAdmin={bolehBuatSuperAdmin} />
+            <UserFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
             <div className="flex justify-between items-center">
                 <div>
@@ -258,7 +257,7 @@ export default function UserClientPage({
                                         <span className={`px-2 py-1 rounded text-[10px] font-bold border uppercase ${
                                             user.role.includes('ADMIN') ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-200'
                                         }`}>
-                                            {user.role.replace('_', ' ')}
+                                            {labelPeranPengguna(user.role)}
                                         </span>
                                     </td>
 
