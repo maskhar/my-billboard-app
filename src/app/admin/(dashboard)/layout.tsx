@@ -9,6 +9,7 @@ import CS_Layout from "../_components/cs/CS_Layout"; // Layout Baru untuk CS
 import AdminShell, { type MenuAdmin } from "../_components/AdminShell";
 import { ShieldAlert } from 'lucide-react';
 import { Role } from "@/lib/enum-guard";
+import { adalahPengelola } from "@/lib/gerbang-peran";
 
 // Bentuk yang BENAR-BENAR dibaca kedua layout di bawah, bukan `any`.
 //
@@ -119,7 +120,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       menus = menus.filter(m => m.link !== '/admin/billboards' && m.link !== '/admin/users' && m.link !== '/admin/pengajuan');
   }
 
-  if (userRole === 'SUPER_ADMIN') {
+  if (adalahPengelola(userRole)) {
       menus.push({ name: "Pengaturan Website", ikon: "pengaturan", link: "/admin/settings" });
   }
 

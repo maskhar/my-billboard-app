@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Save, Loader2, Bot, Key, Globe, Map, Trash2 } from 'lucide-react';
+import { peranTampilanPengelola } from '@/lib/tipe-pengguna';
+
+const PESAN_BACKEND_403 =
+  'Pengaturan belum dapat diakses peran Admin: menunggu penyesuaian backend';
 
 function extractErrorMessage(payload: unknown): string {
   const data = payload !== null && typeof payload === 'object'
@@ -16,6 +20,7 @@ function extractErrorMessage(payload: unknown): string {
 }
 
 async function readErrorMessage(res: Response): Promise<string> {
+  if (res.status === 403) return PESAN_BACKEND_403;
   try {
     return extractErrorMessage(await res.json());
   } catch {
@@ -34,9 +39,8 @@ function LoadingScreen() {
 export default function SettingsPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const isSuperAdmin =
-    (session?.user as { role?: string } | undefined)?.role === 'SUPER_ADMIN';
-  const roleBlocked = status === 'authenticated' && !isSuperAdmin;
+  const isPengelola = peranTampilanPengelola(session?.user?.role);
+  const roleBlocked = status === 'authenticated' && !isPengelola;
 
   const [fetching, setFetching] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -65,7 +69,11 @@ export default function SettingsPage() {
     try {
       const res = await fetch('/api/proxy/settings/admin', { cache: 'no-store' });
       if (!res.ok) {
-        alert('Gagal memuat pengaturan: ' + (await readErrorMessage(res)));
+        alert(
+          res.status === 403
+            ? PESAN_BACKEND_403
+            : 'Gagal memuat pengaturan: ' + (await readErrorMessage(res))
+        );
         return;
       }
 
@@ -87,7 +95,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (status !== 'authenticated') return;
-    if (!isSuperAdmin) {
+    if (!isPengelola) {
       router.replace('/admin');
       return;
     }
@@ -97,7 +105,7 @@ export default function SettingsPage() {
     }, 0);
 
     return () => window.clearTimeout(timeout);
-  }, [status, isSuperAdmin, router, loadSettings]);
+  }, [status, isPengelola, router, loadSettings]);
 
   const handleSave = async () => {
     setLoading(true);
@@ -115,7 +123,11 @@ export default function SettingsPage() {
       });
 
       if (!res.ok) {
-        alert('Gagal menyimpan: ' + (await readErrorMessage(res)));
+        alert(
+          res.status === 403
+            ? PESAN_BACKEND_403
+            : 'Gagal menyimpan: ' + (await readErrorMessage(res))
+        );
         return;
       }
 
@@ -142,7 +154,11 @@ export default function SettingsPage() {
       });
 
       if (!res.ok) {
-        alert('Gagal menghapus key: ' + (await readErrorMessage(res)));
+        alert(
+          res.status === 403
+            ? PESAN_BACKEND_403
+            : 'Gagal menghapus key: ' + (await readErrorMessage(res))
+        );
         return;
       }
 
@@ -174,9 +190,11 @@ export default function SettingsPage() {
 
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        const message = extractErrorMessage(json);
+        const message = res.status === 403
+          ? PESAN_BACKEND_403
+          : extractErrorMessage(json);
         setAiError(message);
-        alert('Gagal: ' + message);
+        alert(res.status === 403 ? PESAN_BACKEND_403 : 'Gagal: ' + message);
         return;
       }
 
