@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { peranBoleh, PERAN_PEMBACA_PESANAN } from '@/lib/gerbang-peran';
+import AksesDitolak from '@/app/admin/_components/AksesDitolak';
 import { bacaHalaman, hitungPaginasi, PER_HALAMAN, urlHalaman } from '@/lib/paginasi';
 import { bacaKataKunci, bacaPilihan } from '@/lib/kueri-daftar';
 // Daftar tab, status yang diwakili masing-masing, dan klausa pencariannya
@@ -88,8 +89,16 @@ export default async function AdminTransactionsPage({
 }: {
   searchParams: Promise<{ status?: string; halaman?: string; q?: string }>;
 }) {
-  const paramsQuery = await searchParams;
   const session = await getServerSession(authOptions);
+  if (!session) redirect('/admin/login');
+
+  if (!peranBoleh(PERAN_PEMBACA_PESANAN, session.user?.role)) {
+    return (
+      <AksesDitolak keterangan="Daftar pesanan memuat rincian transaksi, jadi hanya dapat dibuka peran yang boleh membaca pesanan." />
+    );
+  }
+
+  const paramsQuery = await searchParams;
   // `?? Role.USER`, bukan `|| 'USER'`. Dua bedanya:
   //
   // 1. Nilai bakunya diambil dari enum Prisma, jadi salah tulis ditolak

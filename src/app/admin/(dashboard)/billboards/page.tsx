@@ -6,6 +6,10 @@ import { KUNCI_URUT_BILLBOARD, URUT_BILLBOARD, whereBillboard } from '@/lib/sari
 import { tanggalRingkas } from '@/lib/tanggal';
 import { angkaRupiah } from '@/lib/money';
 import { redirect } from 'next/navigation';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { peranBoleh, PERAN_PENGELOLA } from '@/lib/gerbang-peran';
+import AksesDitolak from '@/app/admin/_components/AksesDitolak';
 import NavigasiHalaman from '@/components/admin/NavigasiHalaman';
 import KotakCari from '@/components/admin/KotakCari';
 import KepalaUrut from '@/components/admin/KepalaUrut';
@@ -84,6 +88,15 @@ export default async function AdminBillboardsPage({
 }: {
   searchParams?: Promise<{ halaman?: string; urut?: string; q?: string }>;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect('/admin/login');
+
+  if (!peranBoleh(PERAN_PENGELOLA, session.user?.role)) {
+    return (
+      <AksesDitolak keterangan="Inventory billboard hanya dapat dibuka pengelola." />
+    );
+  }
+
   const paramsQuery = await searchParams;
 
   // `Number("abc")` menghasilkan NaN dan `Number("-5")` menghasilkan skip
