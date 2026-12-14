@@ -1,16 +1,19 @@
 // src/app/admin/(dashboard)/users/[userId]/page.tsx
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import UserProfileForm from './UserProfileForm';
 import { Role } from '@prisma/client';
-import { adalahPengelola } from '@/lib/gerbang-peran';
+import { adalahPengelola, peranBoleh } from '@/lib/gerbang-peran';
+import AksesDitolak from '@/app/admin/_components/AksesDitolak';
 import {
   normalisasiRolePengguna,
   sahRolePengguna,
   type PenggunaUntukForm,
 } from '@/lib/tipe-pengguna';
+
+const PERAN_HALAMAN_PENGGUNA: readonly Role[] = [Role.ADMIN, Role.SUPER_ADMIN, Role.CS];
 
 // KTP dan NPWP adalah identitas kependudukan dan perpajakan. Sebelumnya
 // keduanya dikirim utuh ke browser SETIAP admin yang membuka halaman ini,
@@ -34,6 +37,15 @@ interface PageProps {
 
 
 export default async function UserProfilePage({ params }: PageProps) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect('/admin/login');
+
+  if (!peranBoleh(PERAN_HALAMAN_PENGGUNA, session.user?.role)) {
+    return (
+      <AksesDitolak keterangan="Profil pengguna hanya dapat dibuka oleh Admin dan Customer Service." />
+    );
+  }
+
   // In recent Next.js versions, params can be a promise. We must await it.
   const resolvedParams = await params;
   const { userId } = resolvedParams;
@@ -75,14 +87,11 @@ export default async function UserProfilePage({ params }: PageProps) {
     notFound();
   }
 
-  const [session, jumlahPengelola] = await Promise.all([
-    getServerSession(authOptions),
-    prisma.user.count({
-      where: { role: { in: [Role.ADMIN, Role.SUPER_ADMIN] } },
-    }),
-  ]);
-  const bolehLihatIdentitas = adalahPengelola(session?.user?.role);
-  const isSelf = session?.user?.id === user.id;
+  const jumlahPengelola = await prisma.user.count({
+    where: { role: { in: [Role.ADMIN, Role.SUPER_ADMIN] } },
+  });
+  const bolehLihatIdentitas = adalahPengelola(session.user?.role);
+  const isSelf = session.user?.id === user.id;
   const pengelolaTerakhir =
     adalahPengelola(user.role) && jumlahPengelola <= 1;
   const roleTampilan = sahRolePengguna(user.role)

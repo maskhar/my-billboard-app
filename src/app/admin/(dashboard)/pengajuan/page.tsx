@@ -28,6 +28,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { peranBoleh, PERAN_PENGELOLA } from '@/lib/gerbang-peran';
 import { redirect } from 'next/navigation';
+import AksesDitolak from '@/app/admin/_components/AksesDitolak';
 
 // Sama dengan halaman users. Tanpa `take`, halaman ini mengambil SELURUH
 // pengajuan yang pernah masuk setiap kali dibuka dan menanamkannya ke HTML.
@@ -48,6 +49,15 @@ export default async function PengajuanTitikPage({
 }: {
   searchParams?: Promise<{ halaman?: string; status?: string; q?: string }>;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect('/admin/login');
+
+  if (!peranBoleh(PERAN_PENGELOLA, session.user?.role)) {
+    return (
+      <AksesDitolak keterangan="Pengajuan titik memuat kontak pemilik lahan, jadi hanya dapat dibuka pengelola." />
+    );
+  }
+
   // Sejak Next 16 `searchParams` adalah Promise dan wajib di-`await`. Dibaca
   // langsung, nilainya selalu `undefined` dan paginasi tidak pernah berlaku —
   // cacat yang sudah pernah terjadi di `users/page.tsx`.
@@ -70,8 +80,7 @@ export default async function PengajuanTitikPage({
   // pemilik lahan yang menyerahkannya supaya DIHUBUNGI tim — bukan supaya dibawa
   // keluar sebagai satu berkas berisi ratusan kontak. Gerbang sesungguhnya ada di
   // route ekspor; ini hanya menentukan tombolnya digambar atau tidak.
-  const session = await getServerSession(authOptions);
-  const bolehEkspor = peranBoleh(PERAN_PENGELOLA, session?.user?.role);
+  const bolehEkspor = peranBoleh(PERAN_PENGELOLA, session.user?.role);
 
   // Pencarian pengajuan. Tabel ini yang paling tidak punya cara dicari di antara
   // empat daftar admin: pengaju menelepon balik menyebut nama dan kotanya, dan

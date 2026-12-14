@@ -1,5 +1,5 @@
 // src/app/admin/(dashboard)/users/page.tsx
-import { BookingStatus, PaymentStatus, Prisma } from '@prisma/client';
+import { BookingStatus, PaymentStatus, Prisma, Role } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { jumlah, kurang, lebihBesar, uangUntukClient } from '@/lib/money';
 import UserClientPage from './UserClientPage';
@@ -14,6 +14,9 @@ import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { peranBoleh, PERAN_PENGELOLA } from '@/lib/gerbang-peran';
+import AksesDitolak from '@/app/admin/_components/AksesDitolak';
+
+const PERAN_HALAMAN_PENGGUNA: readonly Role[] = [Role.ADMIN, Role.SUPER_ADMIN, Role.CS];
 
 // Sejak Next 16, `searchParams` adalah sebuah Promise dan harus di-`await`
 // dulu. Sebelumnya `searchParams?.halaman` dibaca langsung dari objek Promise
@@ -24,6 +27,15 @@ export default async function ManageUsersPage({
 }: {
   searchParams?: Promise<{ halaman?: string; urut?: string; q?: string }>;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect('/admin/login');
+
+  if (!peranBoleh(PERAN_HALAMAN_PENGGUNA, session.user?.role)) {
+    return (
+      <AksesDitolak keterangan="Daftar pengguna hanya dapat dibuka oleh Admin dan Customer Service." />
+    );
+  }
+
   const paramsQuery = await searchParams;
   // Tanpa `take`, halaman ini mengambil SELURUH pengguna beserta SELURUH
   // pesanan masing-masing setiap kali dibuka, lalu menanamkan semuanya ke
@@ -40,8 +52,7 @@ export default async function ManageUsersPage({
   // hal lain daripada satu berkas berisi seluruh basis pelanggan yang keluar
   // dari kendali aplikasi ini selamanya begitu tersimpan di laptop. Gerbang
   // sesungguhnya ada di route ekspor; ini hanya menentukan tombolnya digambar.
-  const session = await getServerSession(authOptions);
-  const bolehEkspor = peranBoleh(PERAN_PENGELOLA, session?.user?.role);
+  const bolehEkspor = peranBoleh(PERAN_PENGELOLA, session.user?.role);
 
   // Pencarian pengguna DI DATABASE. Halaman ini tidak pernah punya kotak cari:
   // satu-satunya cara menemukan satu pelanggan yang menelepon adalah menebak
