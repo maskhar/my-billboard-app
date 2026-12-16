@@ -81,7 +81,7 @@ export default function AdminLoginForm() {
 
       <div>
         <label htmlFor="password" className="block text-xs font-bold uppercase text-gray-500 mb-2">
-          Secure Password
+          Kata Sandi
         </label>
         <input
           id="password"
@@ -99,7 +99,7 @@ export default function AdminLoginForm() {
         disabled={loading}
         className="w-full bg-utero hover:bg-red-700 text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg disabled:opacity-60"
       >
-        {loading ? 'Verifying...' : 'Buka Dashboard'}
+        {loading ? 'Memeriksa...' : 'Buka Dashboard'}
       </button>
     </form>
   );

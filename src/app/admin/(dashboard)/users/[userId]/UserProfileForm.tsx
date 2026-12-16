@@ -167,7 +167,7 @@ export default function UserProfileForm({
         return;
       }
 
-      alert(roleChanged ? 'Account details and role updated successfully!' : 'Account details updated successfully!');
+      alert(roleChanged ? 'Data akun dan peran berhasil diperbarui.' : 'Data akun berhasil diperbarui.');
       router.refresh();
     } finally {
       setLoading(false);
@@ -299,8 +299,8 @@ export default function UserProfileForm({
           {roleLamaSuperAdmin && (
             <p className="text-xs text-gray-500">
               {isSelf
-                ? 'Akun ini masih tersimpan sebagai SUPER_ADMIN dan ditampilkan sebagai ADMIN. Perubahan peran akun sendiri dinonaktifkan.'
-                : 'Akun ini masih tersimpan sebagai SUPER_ADMIN dan ditampilkan sebagai ADMIN. Menyimpan perubahan peran akan mengirim ADMIN.'}
+                ? 'Akun ini masih tersimpan dengan peran lama dan ditampilkan sebagai Admin. Perubahan peran akun sendiri dinonaktifkan.'
+                : 'Akun ini masih tersimpan dengan peran lama dan ditampilkan sebagai Admin. Menyimpan perubahan peran akan mengirim peran Admin.'}
             </p>
           )}
           <InputField

@@ -15,8 +15,8 @@ export default async function AdminLoginPage() {
           <div className="bg-utero w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-utero/50">
             <Lock color="white" size={32} />
           </div>
-          <h1 className="text-3xl font-bold text-white">Admin Portal</h1>
-          <p className="text-gray-500 text-sm mt-1">Khusus akses authorized personnel {nama}</p>
+          <h1 className="text-3xl font-bold text-white">Portal Admin</h1>
+          <p className="text-gray-500 text-sm mt-1">Khusus petugas yang berwenang {nama}</p>
         </div>
 
         <div className="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 p-8">
@@ -28,7 +28,7 @@ export default async function AdminLoginPage() {
       </main>
 
       <p className="mt-8 text-xs text-gray-600">
-        System Secured by {nama} V.1.0 &copy; {tahun}
+        Diamankan oleh {nama} V.1.0 &copy; {tahun}
       </p>
     </div>
   );

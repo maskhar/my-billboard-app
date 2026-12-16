@@ -322,7 +322,7 @@ export default function BillboardFormPage() {
               headers: {'Content-Type': 'application/json'}, 
               body: JSON.stringify(payload),
           });
-          if(res.ok) { alert("Sukses!"); if(billboardId) { setFetching(true); setPemuatanKe((value) => value + 1); } else router.push('/admin/billboards'); }
+          if(res.ok) { alert(billboardId ? "Data billboard berhasil diperbarui." : "Data billboard berhasil disimpan."); if(billboardId) { setFetching(true); setPemuatanKe((value) => value + 1); } else router.push('/admin/billboards'); }
           else { 
             const data = await res.json().catch(() => null);
             const msg = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message || `Error tidak diketahui (HTTP ${res.status})`);

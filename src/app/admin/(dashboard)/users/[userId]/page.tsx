@@ -141,7 +141,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-800">Edit User Profile</h1>
-        <p className="text-gray-500 text-sm">Update business and account details for {user.name || user.email}.</p>
+        <p className="text-gray-500 text-sm">Ubah data bisnis dan akun untuk {user.name || user.email}.</p>
       </div>
       <UserProfileForm
         user={plainUser}
