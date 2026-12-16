@@ -75,12 +75,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
     const userRole = session.user.role;
 
-  // Daftar ini dulu hanya ADMIN dan SUPER_ADMIN, padahal middleware.ts
-  // meloloskan CS dan OPERATOR ke /admin. Akibatnya keduanya berhenti di
-  // halaman "Akses Ditolak" — dan cabang `userRole === 'CS'` beberapa baris
-  // di bawah tidak pernah tercapai sama sekali, membuat seluruh layout CS
-  // menjadi kode mati. Daftar di sini kini sama dengan ADMIN_ROLES di
-  // middleware.ts; keduanya harus tetap seiring.
+  // Daftar ini dulu hanya ADMIN dan SUPER_ADMIN, padahal src/proxy.ts (matcher /api/admin/**)
+  // hanya menjaga API admin. Akses HALAMAN /admin diatur di layout ini, bukan di proxy.
+  // Akibatnya CS dan OPERATOR dulu berhenti di halaman "Akses Ditolak" dan cabang
+  // `userRole === 'CS'` di bawah tidak pernah tercapai, membuat layout CS menjadi kode mati.
+  // Daftar di sini kini mengizinkan ADMIN, SUPER_ADMIN, CS, OPERATOR (akses halaman);
+  // berbeda dengan ADMIN_ROLES di src/proxy.ts yang hanya ADMIN dan SUPER_ADMIN untuk API.
   const allowedRoles: Role[] = [Role.ADMIN, Role.SUPER_ADMIN, Role.CS, Role.OPERATOR];
 
   if (!userRole || !allowedRoles.includes(userRole)) {

@@ -25,17 +25,19 @@
 // pintu, ia menutupnya terlalu rapat. Jadi ini bukan lubang keamanan, melainkan
 // cara aplikasi mengunci adminnya sendiri secara diam-diam.
 //
-// NAMA YANG SAMA, ISI YANG BERBEDA
-// --------------------------------
-// Dua berkas mendefinisikan `ROLE_ADMIN` dengan anggota yang tidak sama:
+// NAMA KONSTANTA MENGIKUTI SIAPA YANG BOLEH
+// -----------------------------------------
+// Contoh nyata (sesuai kode saat ini):
 //
-//   - `api/admin/billboards/detail/route.ts` → ADMIN, SUPER_ADMIN, CS, OPERATOR
-//   - `api/admin/orders/detail/route.ts`     → ADMIN, SUPER_ADMIN, OPERATOR
+//   - `api/admin/orders/detail/route.ts` memakai `PERAN_PENGELOLA`
+//     -> hanya ADMIN, SUPER_ADMIN (bukan OPERATOR/CS).
+//   - Gerbang baca panel billboard memakai `PERAN_PEMBACA_PANEL` (lihat definisi di bawah)
+//     -> ADMIN, SUPER_ADMIN, CS, OPERATOR.
 //
-// Keduanya konstanta lokal, jadi tidak ada yang bertabrakan saat kompilasi —
-// tapi siapa pun yang membaca satu berkas lalu berasumsi tentang yang lain akan
-// salah. Konstanta di bawah diberi nama menurut **siapa yang boleh**, bukan
-// menurut "admin", supaya perbedaan itu tampak dari namanya.
+// Konstanta lokal bernama generik (mis. ROLE_ADMIN) mudah disalahpahami karena
+// artinya bisa berbeda antar-berkas. Konstanta di bawah diberi nama menurut
+// **siapa yang boleh**, bukan menurut "admin", supaya perbedaan itu tampak dari
+// namanya.
 //
 // YANG SENGAJA TIDAK DILAKUKAN
 // ---------------------------
@@ -62,7 +64,7 @@ export function adalahPengelola(
 
 /**
  * Peran yang boleh MEMBACA seluruh panel admin, termasuk yang hanya melihat.
- * Dipakai `billboards/detail` — CS perlu membacanya untuk menjawab pembeli.
+ * Dipakai gerbang baca panel billboard, termasuk untuk CS yang perlu menjawab pembeli.
  */
 export const PERAN_PEMBACA_PANEL: readonly Role[] = [
   Role.ADMIN,

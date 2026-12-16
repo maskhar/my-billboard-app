@@ -22,11 +22,13 @@
 //                                punya cek sesi masing-masing)
 //   - register & chat/start tamu (langsung ke backend NestJS, @Public)
 //
-// Catatan role: /api/admin/** memakai ADMIN_ROLES ['ADMIN','SUPER_ADMIN']
-// - identik dengan ADMIN_ROLES di backend/src/auth/admin-roles.ts (CS dan
-// OPERATOR memang tidak punya scope admin). Server action live-chat/actions.ts
-// dibuka juga untuk role CS karena halaman Inbox (/admin/live-chat) adalah
-// bagian dari menu kerja CS.
+// Catatan role:
+// - API /api/admin/** dijaga proxy ini dan hanya mengizinkan ADMIN_ROLES ['ADMIN','SUPER_ADMIN']
+//   (identik dengan ADMIN_ROLES di backend/src/auth/admin-roles.ts; CS dan OPERATOR tidak punya scope API admin).
+// - Server action live-chat/actions.ts (POST /admin/live-chat) dibuka untuk LIVE_CHAT_ROLES
+//   ['ADMIN','SUPER_ADMIN','CS'] karena halaman Inbox (/admin/live-chat) adalah bagian dari menu kerja CS.
+// - Akses HALAMAN /admin (render UI) diatur terpisah oleh src/app/admin/(dashboard)/layout.tsx
+//   (ADMIN, SUPER_ADMIN, CS, OPERATOR) dan gerbang per halaman/route.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
