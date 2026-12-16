@@ -47,11 +47,11 @@ function LoginForm() {
     } else {
         const session = await getSession();
         const userRole = (session?.user as { role?: string } | undefined)?.role;
-        const adminRoles = ['ADMIN', 'SUPER_ADMIN', 'OPERATOR', 'USER_AIDA'];
+        const adminRoles = ['ADMIN', 'SUPER_ADMIN', 'OPERATOR'];
 
         if (userRole && adminRoles.includes(userRole)) {
             await signOut({ redirect: false });
-            setError("⛔ DETECTED: Anda adalah Admin! Mohon login melalui Portal Khusus Admin.");
+            setError("Akun ini adalah akun staf. Silakan masuk melalui Portal Admin.");
             setLoading(false);
             setTimeout(() => { router.push('/admin/login'); }, 2000);
             return;
@@ -85,7 +85,7 @@ function LoginForm() {
                   </div>
 
                   {displayError && (
-                      <div className={`text-sm p-3 rounded-md text-center border font-semibold animate-pulse ${displayError.includes('⛔') ? 'bg-black text-yellow-400 border-black' : 'bg-red-50 text-red-600 border-red-100'}`}>
+                      <div className={`text-sm p-3 rounded-md text-center border font-semibold ${displayError.includes('akun staf') ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-red-50 text-red-600 border-red-100'}`}>
                           {displayError}
                       </div>
                   )}
