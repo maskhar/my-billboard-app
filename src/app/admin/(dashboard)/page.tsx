@@ -16,6 +16,7 @@ import { labelStatusPesanan, warnaStatusPesanan } from '@/lib/label-status';
 import { ambilIdentitasSitus } from '@/lib/identitas-situs';
 import { ringkasTugasAdmin, TUGAS_ADMIN } from '@/lib/tugas-admin';
 import { BookingStatus, PaymentStatus } from '@prisma/client';
+import { peranBoleh, PERAN_OMZET } from '@/lib/gerbang-peran';
 
 // Supaya data selalu fresh
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,8 @@ export default async function AdminDashboard() {
   }
 
   // --- START: DATA FETCHING & PROCESSING (Hanya untuk Admin) ---
+
+  const bolehLihatOmzet = peranBoleh(PERAN_OMZET, session?.user?.role);
 
   // Nama usaha dibaca dari pengaturan, bukan ditulis di kode.
   const identitasPromise = ambilIdentitasSitus();
@@ -54,18 +57,22 @@ export default async function AdminDashboard() {
   // Sekarang sumbernya baris `Payment` berstatus PAID — satu baris per uang
   // yang benar-benar diterima. `TAMBAHAN` ikut dijumlahkan karena pembeli
   // memang membayarnya, dan label kartunya menyebut "Uang Masuk", bukan omzet.
-  const uangMasukPromise = prisma.payment.aggregate({
-    _sum: { jumlah: true },
-    where: { status: PaymentStatus.PAID },
-  });
+  const uangMasukPromise = bolehLihatOmzet
+    ? prisma.payment.aggregate({
+        _sum: { jumlah: true },
+        where: { status: PaymentStatus.PAID },
+      })
+    : null;
 
   // Refund yang benar-benar sudah ditransfer keluar. Hanya `REFUNDED`:
   // pesanan di tengah alur refund (REVIEW_REFUND, WAITING_BANK,
   // PROCESS_REFUND) uangnya masih di rekening perusahaan hari ini.
-  const refundPromise = prisma.booking.aggregate({
-    _sum: { refundAmount: true },
-    where: { status: BookingStatus.REFUNDED },
-  });
+  const refundPromise = bolehLihatOmzet
+    ? prisma.booking.aggregate({
+        _sum: { refundAmount: true },
+        where: { status: BookingStatus.REFUNDED },
+      })
+    : null;
 
   // Pekerjaan yang benar-benar menunggu admin — satu `groupBy`, bukan enam
   // `count`. Panel "Fast Action" di bawah dulu menampilkan kalimat tetap "Ada
@@ -94,8 +101,8 @@ export default async function AdminDashboard() {
     totalBillboardsPromise,
     totalOrdersPromise,
     totalCustomersPromise,
-    uangMasukPromise,
-    refundPromise,
+    uangMasukPromise ?? Promise.resolve(null),
+    refundPromise ?? Promise.resolve(null),
     identitasPromise,
     tugasPromise
   ]);
@@ -106,22 +113,28 @@ export default async function AdminDashboard() {
 
   // `_sum` mengembalikan null bila tidak ada baris yang cocok. Dibiarkan
   // masuk ke helper money.ts, yang memperlakukan null sebagai nol.
-  const uangMasuk = hasilUangMasuk._sum.jumlah;
-  const refundSelesai = hasilRefund._sum.refundAmount;
-  const omzetBersih = kurang(uangMasuk, refundSelesai);
+  const uangMasuk = hasilUangMasuk?._sum.jumlah ?? null;
+  const refundSelesai = hasilRefund?._sum.refundAmount ?? null;
+  const omzetBersih = bolehLihatOmzet ? kurang(uangMasuk, refundSelesai) : null;
 
   // 2. Definisikan kartu statistik menggunakan data yang sudah di-fetch
   //
   // Tiga angka uang ditulis terpisah supaya definisinya tidak bisa
   // disalahpahami: bruto, pengurang, dan hasilnya.
-  const stats = [
-    { title: "Omzet Bersih", value: rupiah(omzetBersih), icon: DollarSign, color: "bg-green-600" },
-    { title: "Uang Masuk", value: rupiah(uangMasuk), icon: Wallet, color: "bg-emerald-600" },
-    { title: "Refund Selesai", value: rupiah(refundSelesai), icon: Undo2, color: "bg-rose-600" },
-    { title: "Total Pesanan", value: totalOrders, icon: ShoppingBag, color: "bg-blue-600" },
-    { title: "Titik Billboard", value: totalBillboards, icon: MapIcon, color: "bg-orange-500" },
-    { title: "Pelanggan", value: totalCustomers, icon: Users, color: "bg-purple-600" },
-  ];
+  const stats = bolehLihatOmzet
+    ? [
+        { title: "Omzet Bersih", value: rupiah(omzetBersih), icon: DollarSign, color: "bg-green-600" },
+        { title: "Uang Masuk", value: rupiah(uangMasuk), icon: Wallet, color: "bg-emerald-600" },
+        { title: "Refund Selesai", value: rupiah(refundSelesai), icon: Undo2, color: "bg-rose-600" },
+        { title: "Total Pesanan", value: totalOrders, icon: ShoppingBag, color: "bg-blue-600" },
+        { title: "Titik Billboard", value: totalBillboards, icon: MapIcon, color: "bg-orange-500" },
+        { title: "Pelanggan", value: totalCustomers, icon: Users, color: "bg-purple-600" },
+      ]
+    : [
+        { title: "Total Pesanan", value: totalOrders, icon: ShoppingBag, color: "bg-blue-600" },
+        { title: "Titik Billboard", value: totalBillboards, icon: MapIcon, color: "bg-orange-500" },
+        { title: "Pelanggan", value: totalCustomers, icon: Users, color: "bg-purple-600" },
+      ];
 
     // 3. Ambil data untuk tabel transaksi terkini
   const recentOrders = await prisma.booking.findMany({
@@ -138,7 +151,7 @@ export default async function AdminDashboard() {
   // dengan yang ada di `RevenueSection` (`useState<Period>('6m')`), dan
   // keduanya tidak terhubung apa pun: mengubah salah satunya membuat grafik
   // memuat enam bulan sementara tombol yang tersorot mengatakan tiga.
-  const initialChartData = await getRevenueData();
+  const initialChartData = bolehLihatOmzet ? await getRevenueData() : null;
 
   // --- END: DATA FETCHING & PROCESSING ---
 
@@ -207,18 +220,26 @@ export default async function AdminDashboard() {
         {/* Definisi ditulis di layar, bukan hanya di komentar kode. Tanpa ini
             "Omzet Bersih" tetap bisa dibaca sebagai nilai seluruh pesanan yang
             pernah masuk — yang justru rumus lamanya. */}
-        <p className="text-[11px] text-gray-400 leading-relaxed -mt-4">
-            <b>Uang Masuk</b> = seluruh pembayaran yang benar-benar diterima, termasuk biaya tambahan.
-            <b> Refund Selesai</b> = dana yang sudah ditransfer kembali ke pelanggan.
-            <b> Omzet Bersih</b> = Uang Masuk − Refund Selesai.
-            Nilai pesanan yang belum dibayar tidak dihitung di sini.
-        </p>
+        {bolehLihatOmzet && (
+            <p className="text-[11px] text-gray-400 leading-relaxed -mt-4">
+                <b>Uang Masuk</b> = seluruh pembayaran yang benar-benar diterima, termasuk biaya tambahan.
+                <b> Refund Selesai</b> = dana yang sudah ditransfer kembali ke pelanggan.
+                <b> Omzet Bersih</b> = Uang Masuk − Refund Selesai.
+                Nilai pesanan yang belum dibayar tidak dihitung di sini.
+            </p>
+        )}
 
         {/* CHART & ACTIVITY (Grid 3:1) */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* GRAFIK (KIRI LEBAR) */}
             <div className="lg:col-span-2">
-                <RevenueSection initialData={initialChartData} />
+                {bolehLihatOmzet && initialChartData ? (
+                    <RevenueSection initialData={initialChartData} />
+                ) : (
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full flex items-center">
+                        <p className="text-sm text-gray-500">Data pendapatan hanya tersedia untuk peran Admin.</p>
+                    </div>
+                )}
             </div>
 
             {/* QUICK ACTIONS / SIDE WIDGET (KANAN)
@@ -298,7 +319,7 @@ export default async function AdminDashboard() {
                                 pemesanan, bukan uang yang sudah diterima.
                                 Uang yang diterima per pesanan ada di halaman
                                 Transaksi. */}
-                            <th className="px-6 py-3 text-right">Nilai Pesanan</th>
+                            {bolehLihatOmzet && <th className="px-6 py-3 text-right">Nilai Pesanan</th>}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
@@ -325,7 +346,7 @@ export default async function AdminDashboard() {
                                     titik dan koma terbalik dari kebiasaan di
                                     sini. Pada nilai Decimal ia bahkan tidak
                                     memberi pemisah ribuan sama sekali. */}
-                                <td className="px-6 py-4 text-right font-bold text-gray-800">Rp {angkaRupiah(order.totalPrice)}</td>
+                                {bolehLihatOmzet && <td className="px-6 py-4 text-right font-bold text-gray-800">Rp {angkaRupiah(order.totalPrice)}</td>}
                             </tr>
                         ))}
                     </tbody>
